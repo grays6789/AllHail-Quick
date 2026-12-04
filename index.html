@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AllHail Quick Compare</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* VOICE everyday tool you use standing on the curb: fast, plain, one hand
+   IDEA a departures board with your own handwriting on it: the real apps quote, you jot the number, the winner lights up
+   PICTURE the trip card and the stack of app rows with their price slots, the cheapest row filled in mint
+   COLOUR white and black with one mint field for the winner; night is black with mint ink
+   TYPE Space Grotesk 700 for prices and titles, Inter for everything else
+   LAYOUT one calm column up to 560px, centred; trip first, apps second, recent trips last */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0c0d);--ink:light-dark(#0c0c0d,#f3f3f1);--sub:light-dark(#5b5b60,#a6a6ac);--line:light-dark(#e5e5e1,#2a2a2e);--card:light-dark(#f4f4f1,#17171a);--card2:light-dark(#e8e8e4,#26262b);--mint:#b8f5d0;--mintInk:#06311a;--mintSub:#2c6243;--warn:light-dark(#b3261e,#ff9d92);--focus:light-dark(#0c0c0d,#b8f5d0);--disp:"Space Grotesk",Inter,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1,h2,p{margin:0}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.top b{font:700 22px/1 var(--disp);letter-spacing:-.02em}
+.top span{color:var(--sub);font-size:15px;margin-left:auto}
+h1{font:700 32px/1.05 var(--disp);letter-spacing:-.02em;text-wrap:balance;margin-bottom:6px}
+h2{font:700 22px/1.15 var(--disp);margin:28px 0 4px}
+.sub{color:var(--sub);font-size:14px}
+.card{background:var(--card);border-radius:20px;padding:14px;margin-top:14px}
+.row{display:flex;align-items:center;gap:10px;min-height:52px}
+.row+.row{border-top:1px solid var(--line)}
+.lbl{width:40px;font-size:13px;font-weight:600;color:var(--sub);flex:none}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ink);flex:none}
+.sq{width:11px;height:11px;background:var(--mint);border:2px solid var(--ink);flex:none}
+.val{flex:1;display:flex;flex-direction:column;min-width:0}
+.val b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.val small{color:var(--sub);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.link{border:0;background:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px;font-weight:600;font-size:14px;min-height:44px;padding:0 6px;flex:none}
+a.link{display:inline-flex;align-items:center}
+form.find{display:flex;gap:8px;margin-top:10px}
+.inp{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;font-size:16px}
+.inp:focus{border-color:var(--ink);outline:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:600;font-size:16px;text-decoration:none;flex:none}
+.btn.ghost{background:var(--card2);color:var(--ink)}
+.btn.full{width:100%}
+.btn:disabled{opacity:.5;cursor:default}
+.msg{font-size:14px;margin-top:8px;min-height:1px}
+.msg.err{color:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;font-size:14px}
+.chip .x{border:0;background:none;color:var(--sub);font-size:18px;line-height:1;padding:0 2px;min-width:24px;min-height:32px}
+.apps{display:grid;gap:10px;margin-top:12px}
+.app{display:grid;grid-template-columns:42px minmax(0,1fr) 110px;gap:10px 12px;align-items:center;background:var(--card);border-radius:18px;padding:12px;border:2px solid transparent;transition:background .2s}
+.app.win{background:var(--mint);color:var(--mintInk);border-color:var(--mintInk)}
+.app.win .sub,.app.win small{color:var(--mintSub)}
+.mono{width:42px;height:42px;border-radius:12px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 15px/1 var(--disp)}
+.app.win .mono{background:var(--mintInk);color:var(--mint)}
+.app .nm{font-weight:700}
+.app small{display:block;color:var(--sub);font-size:13px;line-height:1.3}
+.price{position:relative}
+.price span{position:absolute;left:12px;top:50%;transform:translateY(-50%);font:700 18px var(--disp);color:var(--sub)}
+.price input{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 10px 0 28px;font:700 20px var(--disp);font-variant-numeric:tabular-nums}
+.app.win .price input{border-color:var(--mintInk)}
+.app .go{grid-column:1/-1}
+.verdict{margin-top:12px;border-radius:16px;padding:14px 16px;background:var(--card);font-weight:600}
+.verdict.on{background:var(--ink);color:var(--bg)}
+.verdict b{font:700 24px/1.1 var(--disp);display:block}
+.recent{list-style:none;margin:8px 0 0;padding:0}
+.recent li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.recent .val small{white-space:normal}
+.stat{display:flex;gap:10px;margin-top:10px}
+.stat div{flex:1;background:var(--card);border-radius:14px;padding:12px}
+.stat b{display:block;font:700 22px/1.1 var(--disp)}
+.stat div:first-child{background:var(--mint);color:var(--mintInk)}
+details{margin-top:28px;border-top:1px solid var(--line);padding-top:8px}
+summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;font-weight:500}
+.sw input{width:22px;height:22px;accent-color:var(--ink)}
+.fine{color:var(--sub);font-size:13px;margin-top:16px}
+.ac{position:relative;flex:1}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:10;list-style:none;margin:0;padding:6px;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.18);max-height:340px;overflow-y:auto}
+.sugg button{display:flex;flex-direction:column;align-items:flex-start;width:100%;min-height:52px;border:0;border-radius:10px;background:none;padding:8px 10px;text-align:left}
+.sugg button:hover,.sugg button.act{background:var(--card)}
+.sugg b{font-weight:600}
+.sugg small{color:var(--sub);font-size:13px}
+.sugg .empty{padding:12px 10px;color:var(--sub);font-size:14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;font-size:14px;font-weight:600;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:420px){.app{grid-template-columns:42px minmax(0,1fr) 96px}h1{font-size:28px}}
+@media (prefers-reduced-motion:reduce){.app,#toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><rect x="7" y="8" width="18" height="4" rx="2" fill="#b8f5d0"/><rect x="7" y="14.5" width="13" height="4" rx="2" style="fill:var(--bg)"/><rect x="7" y="21" width="8" height="4" rx="2" style="fill:var(--bg)"/></svg>
+    <b>AllHail</b><span>Quick Compare</span>
+  </header>
+  <h1>Real prices from every app in about ten seconds</h1>
+  <p class="sub">Pick where you're going. Each button opens the app with your trip filled in, on your own account. Type the price you see and the cheapest lights up.</p>
+
+  <section class="card" aria-label="Your trip">
+    <div class="row"><span class="lbl">From</span><i class="dot"></i><div class="val"><b id="fromName">Current location</b><small id="fromSub">Where your phone is now</small></div><button class="link" id="fromBtn">Change</button></div>
+    <div class="row"><span class="lbl">To</span><i class="sq"></i><div class="val"><b id="toName">Choose a destination</b><small id="toSub">Search below or tap a saved place</small></div><a class="link" id="toMap" href="#" target="_blank" rel="noopener" hidden>Check pin</a></div>
+    <form class="find" id="findForm" autocomplete="off">
+      <div class="ac">
+        <input class="inp" id="q" type="search" enterkeyhint="search" placeholder="Where to? Start typing a place or address" aria-label="Destination search" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list">
+        <ul id="sugg" class="sugg" role="listbox" hidden></ul>
+      </div>
+    </form>
+    <p class="msg" id="findMsg" role="status"></p>
+    <button class="chip" id="locBtn" type="button" style="margin-top:8px">Use my location for nearby results</button>
+    <div class="chips" id="saved" aria-label="Saved places"></div>
+  </section>
+
+  <section id="step" hidden>
+    <h2>Check real prices</h2>
+    <p class="sub">Open each app, then type the price it shows you.</p>
+    <div class="apps" id="apps"></div>
+    <div class="verdict" id="verdict">Type at least two prices to see the cheapest.</div>
+    <div class="chips"><button class="btn ghost" id="saveTrip">Save this trip</button><button class="btn ghost" id="savePlace">Save destination</button></div>
+    <form id="placeForm" class="find" hidden><input class="inp" id="plLabel" maxlength="24" placeholder="Name it, like Home or Gym" aria-label="Name for this place"><button class="btn" type="submit">Save</button></form>
+  </section>
+
+  <section>
+    <h2>Recent trips</h2>
+    <div class="stat" id="stats"></div>
+    <ul class="recent" id="recent"></ul>
+  </section>
+
+  <details>
+    <summary>Settings</summary>
+    <label class="lab sub" for="hint">Your city (helps find places)</label>
+    <input class="inp" id="hint" type="text" placeholder="For example San Francisco, CA" autocomplete="off">
+    <p class="sub" style="margin-top:14px">Apps you use</p>
+    <div id="appToggles"></div>
+    <button class="btn ghost full" id="clearAll" style="margin-top:12px">Clear saved places and trips</button>
+  </details>
+  <p class="fine">Prices come straight from each app on your phone. AllHail never sees your accounts or passwords. Place search by <a href="https://photon.komoot.io" target="_blank" rel="noopener" style="color:inherit">Photon</a>, map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit">OpenStreetMap contributors</a>.</p>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'allhail-quick-v1';
+const APPS = [
+  {id:'uber', n:'Uber', m:'Ub', pre:true},
+  {id:'lyft', n:'Lyft', m:'Ly', pre:true},
+  {id:'waymo', n:'Waymo', m:'Wm', pre:false, kind:'Robotaxi'},
+  {id:'tesla', n:'Tesla Robotaxi', m:'Ts', pre:false, kind:'Robotaxi'},
+  {id:'zoox', n:'Zoox', m:'Zx', pre:false, kind:'Robotaxi'},
+  {id:'curb', n:'Curb', m:'Cb', pre:false, kind:'Taxi'}
+];
+let S = {places:[], trips:[], on:{uber:true, lyft:true, waymo:true}, hint:''};
+try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d) S = {...S, ...d, on:{...S.on, ...(d.on || {})}}; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+let from = null, to = null, mode = 'to', prices = {}, toastT = 0;
+
+function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+const money = v => '$' + v.toFixed(2);
+const mapURL = p => `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
+
+function uberURL(){
+  let u = 'https://m.uber.com/ul/?action=setPickup';
+  if (from) u += `&pickup[latitude]=${from.lat}&pickup[longitude]=${from.lng}&pickup[nickname]=${encodeURIComponent(from.name)}&pickup[formatted_address]=${encodeURIComponent(from.address)}`;
+  else u += '&pickup=my_location';
+  return u + `&dropoff[latitude]=${to.lat}&dropoff[longitude]=${to.lng}&dropoff[nickname]=${encodeURIComponent(to.name)}&dropoff[formatted_address]=${encodeURIComponent(to.address)}`;
+}
+function lyftURL(){
+  let u = 'https://lyft.com/ride?id=lyft';
+  if (from) u += `&pickup[latitude]=${from.lat}&pickup[longitude]=${from.lng}`;
+  return u + `&destination[latitude]=${to.lat}&destination[longitude]=${to.lng}`;
+}
+
+function parseCoords(q){
+  const pats = [/@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/, /!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/, /[?&](?:q|query|ll|destination)=(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/, /^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/];
+  for (const p of pats) { const m = q.match(p); if (m) { const lat = +m[1], lng = +m[2]; if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) return {lat, lng}; } }
+  return null;
+}
+function pinned(q){
+  const c = parseCoords(q); if (!c) return null;
+  const nm = (q.match(/\/place\/([^/@]+)/) || [])[1];
+  return {name:nm ? decodeURIComponent(nm.replace(/\+/g, ' ')) : 'Pinned location', address:`${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}`, lat:c.lat, lng:c.lng, exact:true};
+}
+function featToPlace(f){
+  const p = f.properties || {}, [lng, lat] = (f.geometry || {}).coordinates || [];
+  const street = [p.housenumber, p.street].filter(Boolean).join(' ');
+  const name = p.name || street || p.city || 'Unnamed place';
+  const addr = [p.name && street ? street : '', p.district || p.locality || '', p.city || '', p.state || ''].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i && v !== name).join(', ');
+  return {name:String(name).slice(0, 80), address:String(addr).slice(0, 140), lat:+(+lat).toFixed(6), lng:+(+lng).toFixed(6), exact:true};
+}
+let acCtl = null, acT = 0, acList = [], acIdx = -1;
+async function photon(q, limit){
+  if (acCtl) acCtl.abort();
+  acCtl = new AbortController();
+  let u = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=${limit}&lang=en`;
+  if (S.bias) u += `&lat=${S.bias.lat}&lon=${S.bias.lng}`;
+  const r = await fetch(u, {signal:acCtl.signal});
+  if (!r.ok) throw new Error('search ' + r.status);
+  const j = await r.json();
+  return (j.features || []).filter(f => f.geometry && Array.isArray(f.geometry.coordinates)).map(featToPlace);
+}
+function showSugg(list, note){
+  acList = list; acIdx = -1;
+  const ul = $('sugg');
+  ul.innerHTML = list.length ? list.map((p, i) => `<li role="option" id="opt${i}"><button type="button" data-pick="${i}"><b>${esc(p.name)}</b><small>${esc(p.address || `${p.lat}, ${p.lng}`)}</small></button></li>`).join('') : `<li class="empty">${esc(note || 'No matches. Try adding the city or street.')}</li>`;
+  ul.hidden = false; $('q').setAttribute('aria-expanded', 'true');
+}
+function hideSugg(){ $('sugg').hidden = true; $('q').setAttribute('aria-expanded', 'false'); acIdx = -1; }
+function onType(){
+  const q = $('q').value.trim(); clearTimeout(acT);
+  if (!q) { hideSugg(); return; }
+  const pin = pinned(q);
+  if (pin) { showSugg([pin]); return; }
+  if (/goo\.gl|maps\.app/.test(q)) { showSugg([], 'Short map links cannot be read. Type the place name instead.'); return; }
+  if (q.length < 3) { hideSugg(); return; }
+  acT = setTimeout(async () => {
+    try { showSugg(await photon(q, 6)); }
+    catch (err) { if (err.name !== 'AbortError') showSugg([], 'Search is not reachable right now. Paste a Google Maps link instead.'); }
+  }, 280);
+}
+function pick(i){
+  const p = acList[i]; if (!p) return;
+  const which = mode; setPlace(p, which); $('q').value = ''; hideSugg();
+  $('findMsg').className = 'msg'; $('findMsg').textContent = which === 'from' ? 'Pickup set.' : 'Destination set. Tap Check pin if you want to confirm the spot.';
+}
+
+function setPlace(p, which){
+  if (which === 'from') from = p; else { to = p; prices = {}; }
+  mode = 'to'; $('q').placeholder = 'Where to? Start typing a place or address'; $('fromBtn').textContent = from ? 'Use my location' : 'Change';
+  render();
+}
+function render(){
+  $('fromName').textContent = from ? from.name : 'Current location';
+  $('fromSub').textContent = from ? from.address : 'Where your phone is now';
+  $('toName').textContent = to ? to.name : 'Choose a destination';
+  $('toSub').textContent = to ? (to.address || 'Pinned location') : 'Search below or tap a saved place';
+  const tm = $('toMap'); if (to) { tm.href = mapURL(to); tm.hidden = false; } else tm.hidden = true;
+  $('saved').innerHTML = S.places.map((p, i) => `<span class="chip"><button class="link" style="padding:0;min-height:36px;text-decoration:none" data-a="usePlace" data-i="${i}">${esc(p.label)}</button><button class="x" data-a="delPlace" data-i="${i}" aria-label="Remove ${esc(p.label)}">×</button></span>`).join('');
+  $('step').hidden = !to;
+  if (to) renderApps();
+  renderRecent();
+  $('appToggles').innerHTML = APPS.map(a => `<label class="sw"><span>${esc(a.n)}${a.kind ? ` <span class="sub">· ${a.kind}</span>` : ''}</span><input type="checkbox" data-tog="${a.id}"${S.on[a.id] ? ' checked' : ''}></label>`).join('');
+  $('hint').value = S.hint;
+}
+function renderApps(){
+  const list = APPS.filter(a => S.on[a.id]);
+  $('apps').innerHTML = list.map(a => `<div class="app" id="app-${a.id}"><span class="mono">${a.m}</span><div><div class="nm">${esc(a.n)}</div><small>${a.pre ? 'Opens with your trip filled in' : 'Copies your destination, then open the app'}</small></div><label class="price"><span>$</span><input inputmode="decimal" type="text" data-price="${a.id}" value="${prices[a.id] != null ? prices[a.id] : ''}" placeholder="0.00" aria-label="Price shown in ${esc(a.n)}"></label>${a.pre ? `<a class="btn ghost go" href="${esc(a.id === 'uber' ? uberURL() : lyftURL())}" target="_blank" rel="noopener">Open ${esc(a.n)}</a>` : `<button class="btn ghost go" data-a="copy" data-app="${a.id}">Copy destination for ${esc(a.n)}</button>`}</div>`).join('') || '<p class="sub">Turn on the apps you use in Settings.</p>';
+  verdict();
+}
+function verdict(){
+  const got = APPS.filter(a => S.on[a.id] && prices[a.id] > 0).map(a => ({a, p:prices[a.id]})).sort((x, y) => x.p - y.p);
+  document.querySelectorAll('.app').forEach(el => el.classList.remove('win'));
+  const v = $('verdict');
+  if (got.length < 2) { v.className = 'verdict'; v.textContent = got.length ? 'Add one more price to compare.' : 'Type at least two prices to see the cheapest.'; return; }
+  const w = got[0], nx = got[1], hi = got[got.length - 1];
+  $('app-' + w.a.id).classList.add('win');
+  v.className = 'verdict on';
+  v.innerHTML = w.p === nx.p ? `<b>${esc(w.a.n)} and ${esc(nx.a.n)} tie</b>Both are ${money(w.p)}. Pick the faster pickup.` : `<b>${esc(w.a.n)} is cheapest at ${money(w.p)}</b>${money(nx.p - w.p)} less than ${esc(nx.a.n)}${got.length > 2 ? `, ${money(hi.p - w.p)} less than ${esc(hi.a.n)}` : ''}.`;
+}
+function renderRecent(){
+  const T = S.trips;
+  const saved = T.reduce((s, t) => s + (t.spread || 0), 0);
+  $('stats').innerHTML = T.length ? `<div><b>${money(saved)}</b><span class="sub" style="color:inherit">gap between cheapest and priciest app</span></div><div><b>${T.length}</b><span class="sub">trips checked</span></div>` : '';
+  $('recent').innerHTML = T.length ? T.slice(0, 12).map((t, i) => `<li><span class="mono" style="width:36px;height:36px;font-size:13px">${esc((APPS.find(a => a.id === t.win) || {m:'?'}).m)}</span><div class="val"><b>${esc(t.to.name)}</b><small>${new Date(t.t).toLocaleDateString([], {month:'short', day:'numeric'})} · ${esc(t.winName)} ${money(t.winP)}${t.spread ? ` · ${money(t.spread)} cheaper than the priciest` : ''}</small></div><button class="link" data-a="again" data-i="${i}">Again</button></li>`).join('') : '<li class="sub">Trips you save show up here with what you would have saved.</li>';
+}
+
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'findForm') return;
+  e.preventDefault();
+  if (acList.length && !$('sugg').hidden) pick(acIdx >= 0 ? acIdx : 0);
+});
+$('q').addEventListener('keydown', e => {
+  if ($('sugg').hidden || !acList.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    acIdx = (acIdx + (e.key === 'ArrowDown' ? 1 : -1) + acList.length) % acList.length;
+    document.querySelectorAll('#sugg button').forEach((b, i) => b.classList.toggle('act', i === acIdx));
+    $('q').setAttribute('aria-activedescendant', 'opt' + acIdx);
+  } else if (e.key === 'Escape') hideSugg();
+});
+$('locBtn').addEventListener('click', () => {
+  const b = $('locBtn');
+  if (!navigator.geolocation) { toast('Location is not available in this browser'); return; }
+  b.textContent = 'Finding you…';
+  navigator.geolocation.getCurrentPosition(pos => {
+    S.bias = {lat:+pos.coords.latitude.toFixed(4), lng:+pos.coords.longitude.toFixed(4)}; save();
+    b.textContent = 'Nearby results on'; toast('Results will favor places near you');
+  }, () => { b.textContent = 'Use my location for nearby results'; toast('Location was not allowed. You can set your city in Settings instead.'); }, {timeout:10000, maximumAge:600000});
+});
+document.addEventListener('click', e => {
+  const pk = e.target.closest('[data-pick]');
+  if (pk) { pick(+pk.dataset.pick); return; }
+  if (!e.target.closest('.ac')) hideSugg();
+  const el = e.target.closest('[data-a]'); if (!el) return;
+  const a = el.dataset.a, i = +el.dataset.i;
+  if (a === 'usePlace') { const p = S.places[i]; if (p) setPlace({...p, name:p.label}, mode); }
+  if (a === 'delPlace') { S.places.splice(i, 1); save(); render(); }
+  if (a === 'again') { const t = S.trips[i]; if (t) { setPlace(t.to, 'to'); window.scrollTo({top:0}); } }
+  if (a === 'copy') {
+    const app = APPS.find(x => x.id === el.dataset.app), text = to.name === 'Pinned location' ? `${to.lat}, ${to.lng}` : to.address ? `${to.name}, ${to.address}` : to.name;
+    try { navigator.clipboard.writeText(text).then(() => toast(`Copied. Now open ${app.n} and paste it.`), () => toast(`Copy failed. Destination: ${text}`)); } catch (err) { toast(`Destination: ${text}`); }
+  }
+});
+$('fromBtn').addEventListener('click', () => {
+  if (from) { from = null; $('fromBtn').textContent = 'Change'; render(); toast('Pickup set to your current location'); return; }
+  mode = 'from'; $('q').placeholder = 'Pickup spot: start typing a place or address'; $('q').focus(); toast('Search for your pickup spot');
+});
+$('saveTrip').addEventListener('click', () => {
+  const got = APPS.filter(a => S.on[a.id] && prices[a.id] > 0).map(a => ({a, p:prices[a.id]})).sort((x, y) => x.p - y.p);
+  if (!got.length) { toast('Type at least one price first'); return; }
+  S.trips.unshift({t:Date.now(), to:{name:to.name, address:to.address, lat:to.lat, lng:to.lng, exact:to.exact}, win:got[0].a.id, winName:got[0].a.n, winP:got[0].p, spread:got.length > 1 ? +(got[got.length - 1].p - got[0].p).toFixed(2) : 0});
+  S.trips = S.trips.slice(0, 50); save(); renderRecent(); toast('Trip saved');
+});
+$('savePlace').addEventListener('click', () => {
+  $('placeForm').hidden = false;
+  $('plLabel').value = to.name !== 'Pinned location' ? to.name.slice(0, 24) : ''; $('plLabel').focus();
+});
+$('placeForm').addEventListener('submit', ev => {
+  ev.preventDefault(); ev.stopPropagation();
+  const label = $('plLabel').value.trim(); if (!label || !to) return;
+  S.places.push({label, address:to.address, lat:to.lat, lng:to.lng, exact:to.exact}); save();
+  $('placeForm').hidden = true; render(); toast(`Saved ${label}`);
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.price) { const v = parseFloat(t.value.replace(/[^0-9.]/g, '')); if (Number.isFinite(v) && v > 0) prices[t.dataset.price] = v; else delete prices[t.dataset.price]; verdict(); }
+  if (t.id === 'hint') { S.hint = t.value.slice(0, 60); save(); }
+  if (t.id === 'q') onType();
+});
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'hint') {
+    const h = t.value.trim();
+    if (!h) { delete S.bias; save(); return; }
+    try { const r = await photon(h, 1); if (r[0]) { S.bias = {lat:r[0].lat, lng:r[0].lng}; save(); toast(`Results will favor ${r[0].name}`); } else toast('Could not find that city'); }
+    catch (err) { if (err.name !== 'AbortError') toast('Could not look up that city right now'); }
+    return;
+  }
+  if (!t.dataset.tog) return;
+  S.on[t.dataset.tog] = t.checked; save(); if (to) renderApps();
+});
+$('clearAll').addEventListener('click', () => { S.places = []; S.trips = []; save(); render(); toast('Cleared'); });
+
+render();
+if (S.bias) $('locBtn').textContent = 'Nearby results on';
+}
+</script>
+</body>
+</html>
